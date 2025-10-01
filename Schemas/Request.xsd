@@ -1,0 +1,24 @@
+<?xml version= '1.0' encoding= 'UTF-8' ?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://xmlns.oracle.com/ns/order"
+     xmlns:nxsd="http://xmlns.oracle.com/pcbpel/nxsd" targetNamespace="http://xmlns.oracle.com/ns/order"
+     elementFormDefault="qualified" nxsd:encoding="UTF-8">
+    <xsd:element name="PurchaseOrder">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="CustID" type="xsd:integer"/>
+                <xsd:element name="ID" type="xsd:integer"/>
+                <xsd:element name="productName" type="xsd:string"/>
+                <xsd:element name="itemType" type="xsd:string"/>
+                <xsd:element name="price" type="xsd:integer"/>
+                <xsd:element name="quantity" type="xsd:integer"/>
+                <xsd:element name="status" type="xsd:string"/>
+                <xsd:element name="ccType" type="xsd:string"/>
+                <xsd:element name="ccNumber" type="xsd:string"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+    <xsd:annotation xmlns="">
+        <xsd:appinfo>NXSDSAMPLE=</xsd:appinfo>
+        <xsd:appinfo>USEHEADER=false</xsd:appinfo>
+    </xsd:annotation>
+</xsd:schema>

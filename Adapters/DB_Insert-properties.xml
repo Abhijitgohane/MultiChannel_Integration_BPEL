@@ -1,0 +1,22 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+   <entry key="FIRSTNAME.FIRSTNAME:db_column_size">20</entry>
+   <entry key="FIRSTNAME.BATCHNO:db_column_type">VARCHAR2</entry>
+   <entry key="FIRSTNAME.ID:db_column_not_null">false</entry>
+   <entry key="FIRSTNAME.ID:db_column_size">20</entry>
+   <entry key="FIRSTNAME.LASTNAME:db_column_not_null">false</entry>
+   <entry key="FIRSTNAME.LASTNAME:db_column_size">20</entry>
+   <entry key="FIRSTNAME.FIRSTNAME:db_column_not_null">false</entry>
+   <entry key="FIRSTNAME.BATCHNO:db_column_size">20</entry>
+   <entry key="FIRSTNAME:db_column_3">BATCHNO</entry>
+   <entry key="FIRSTNAME.BATCHNO:db_column_not_null">false</entry>
+   <entry key="FIRSTNAME:db_column_2">ID</entry>
+   <entry key="FIRSTNAME:db_column_1">LASTNAME</entry>
+   <entry key="root_descriptor_alias">FIRSTNAME</entry>
+   <entry key="FIRSTNAME:db_column_0">FIRSTNAME</entry>
+   <entry key="FIRSTNAME.FIRSTNAME:db_column_type">VARCHAR2</entry>
+   <entry key="FIRSTNAME:db_table_type">TABLE</entry>
+   <entry key="FIRSTNAME.ID:db_column_type">VARCHAR2</entry>
+   <entry key="FIRSTNAME.LASTNAME:db_column_type">VARCHAR2</entry>
+</properties>

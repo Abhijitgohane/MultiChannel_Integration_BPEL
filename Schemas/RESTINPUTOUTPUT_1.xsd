@@ -1,0 +1,24 @@
+<?xml version= '1.0' encoding= 'UTF-8' ?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.example.org" targetNamespace="http://www.example.org"
+     elementFormDefault="qualified">
+    <xsd:element name="input">
+        <xsd:annotation>
+            <xsd:documentation>A sample element</xsd:documentation>
+        </xsd:annotation>
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="FIRSTNAME" type="xsd:string"/>
+                <xsd:element name="LASTNAME" type="xsd:string"/>
+                <xsd:element name="ID" type="xsd:string"/>
+                <xsd:element name="BATCHNO" type="xsd:string"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+    <xsd:element name="output">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="Result" type="xsd:string"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+</xsd:schema>

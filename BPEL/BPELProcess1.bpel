@@ -1,0 +1,208 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<!--
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  Oracle JDeveloper BPEL Designer 
+  
+  Created: Thu Sep 18 17:12:36 IST 2025
+  Author:  DAFIT007
+  Type: BPEL 2.0 Process
+  Purpose: Synchronous BPEL Process
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+-->
+<process name="BPELProcess1"
+               targetNamespace="http://xmlns.oracle.com/Pratice_Adapter/Practice_Adapters/BPELProcess1"
+               xmlns="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+               xmlns:client="http://xmlns.oracle.com/Pratice_Adapter/Practice_Adapters/BPELProcess1"
+               xmlns:ora="http://schemas.oracle.com/xpath/extension"
+               xmlns:ui="http://xmlns.oracle.com/soa/designer"
+               xmlns:bpelx="http://schemas.oracle.com/bpel/extension"
+         xmlns:bpel="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+         xmlns:ns1="http://xmlns.oracle.com/pcbpel/adapter/file/Pratice_Adapter/Practice_Adapters/File_Write"
+         xmlns:ns2="http://xmlns.oracle.com/pcbpel/adapter/db/Pratice_Adapter/Practice_Adapters/DB_Insert"
+         xmlns:ns3="http://xmlns.oracle.com/pcbpel/adapter/db/top/DB_Insert"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns:ns4="http://xmlns.oracle.com/pcbpel/adapter/jms/Pratice_Adapter/Practice_Adapters/JMS_Prod"
+         xmlns:ns5="http://xmlns.oracle.com/MDSApplication/Call_hello/BPELProcess"
+         xmlns:ns6="http://xmlns.oracle.com/Pratice_Adapter/Practice_Adapters/Rest_Put"
+         xmlns:ns7="http://xmlns.oracle.com/Pratice_Adapter/Practice_Adapters/Rest_PostServiceCall"
+         xmlns:ns8="http://xmlns.oracle.com/ns/order"
+         xmlns:ns9="http://xmlns.oracle.com/Pratice_Adapter/Practice_Adapters/Rest_Post"
+         xmlns:ns10="http://www.example.org"
+         xmlns:ns11="http://xmlns.oracle.com/pcbpel/adapter/ftp/Pratice_Adapter/Practice_Adapters/FTP_Put"
+         xmlns:oraext="http://www.oracle.com/XSL/Transform/java/oracle.tip.pc.services.functions.ExtFunc"
+         xmlns:bpws="http://schemas.xmlsoap.org/ws/2003/03/business-process/"
+         xmlns:xdk="http://schemas.oracle.com/bpel/extension/xpath/function/xdk"
+         xmlns:ids="http://xmlns.oracle.com/bpel/services/IdentityService/xpath"
+         xmlns:bpm="http://xmlns.oracle.com/bpmn20/extensions"
+         xmlns:xp20="http://www.oracle.com/XSL/Transform/java/oracle.tip.pc.services.functions.Xpath20"
+         xmlns:ess="http://xmlns.oracle.com/scheduler" xmlns:hwf="http://xmlns.oracle.com/bpel/workflow/xpath"
+         xmlns:xref="http://www.oracle.com/XSL/Transform/java/oracle.tip.xref.xpath.XRefXPathFunctions"
+         xmlns:dvm="http://www.oracle.com/XSL/Transform/java/oracle.tip.dvm.LookupValue"
+         xmlns:ldap="http://schemas.oracle.com/xpath/extension/ldap">
+
+    <import ui:processWSDL="true" namespace="http://xmlns.oracle.com/Pratice_Adapter/Practice_Adapters/BPELProcess1" location="../WSDLs/BPELProcess1.wsdl" importType="http://schemas.xmlsoap.org/wsdl/"/>
+    <!-- 
+      ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        PARTNERLINKS                                                      
+        List of services participating in this BPEL process               
+      ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    --> 
+  <partnerLinks>
+    <!-- 
+      The 'client' role represents the requester of this service. It is 
+      used for callback. The location and correlation information associated
+      with the client role are automatically set using WS-Addressing.
+    -->
+    <partnerLink name="bpelprocess1_client" partnerLinkType="client:BPELProcess1" myRole="BPELProcess1Provider"/>
+    <partnerLink name="File_Write" partnerLinkType="ns1:Write_plt" partnerRole="Write_role"/>
+    <partnerLink name="DB_Insert" partnerLinkType="ns2:DB_Insert_plt" partnerRole="DB_Insert_role"/>
+    <partnerLink name="JMS_Prod" partnerLinkType="ns4:Produce_Message_plt" partnerRole="Produce_Message_role"/>
+    <partnerLink name="Soap_CallHello" partnerLinkType="ns5:BPELProcess" partnerRole="BPELProcessProvider"/>
+    <partnerLink name="Rest_Post" partnerLinkType="ns9:Rest_Post" partnerRole="Rest_PostProvider"/>
+  </partnerLinks>
+
+  <!-- 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+      VARIABLES                                                        
+      List of messages and XML documents used within this BPEL process 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  -->
+  <variables>
+    <!-- Reference to the message passed as input during initiation -->
+    <variable name="inputVariable" messageType="client:BPELProcess1RequestMessage"/>
+
+    <!-- Reference to the message that will be returned to the requester-->
+    <variable name="outputVariable" messageType="client:BPELProcess1ResponseMessage"/>
+    <variable name="Invoke_FileWrite_Write_InputVariable" messageType="ns1:Write_msg"/>
+    <variable name="Invoke_DBInsert_insert_InputVariable" messageType="ns2:FirstnameCollection_msg"/>
+    <variable name="Invoke_JMSProd_Produce_Message_InputVariable" messageType="ns4:Produce_Message_msg"/>
+    <variable name="Invoke_SoapCallHello_process_InputVariable" messageType="ns5:BPELProcessRequestMessage"/>
+    <variable name="Invoke_SoapCallHello_process_OutputVariable" messageType="ns5:BPELProcessResponseMessage"/>
+    <variable name="Invoke_Rest_Post_POST_InputVariable" messageType="ns9:POST_inputMessage"/>
+    <variable name="Invoke_Rest_Post_POST_OutputVariable" messageType="ns9:POST_outputMessage"/>
+    <variable name="Invoke_DB_Insert_insert_InputVariable" messageType="ns2:FirstnameCollection_msg"/>
+    
+  </variables>
+
+  <!-- 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+     ORCHESTRATION LOGIC                                               
+     Set of activities coordinating the flow of messages across the    
+     services integrated within this business process                  
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  -->
+  <sequence name="main">
+
+    <!-- Receive input from requestor. (Note: This maps to operation defined in BPELProcess1.wsdl) -->
+    <receive name="receiveInput" partnerLink="bpelprocess1_client" portType="client:BPELProcess1" operation="process" variable="inputVariable" createInstance="yes"/>
+    <if name="If1">
+      <condition expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$inputVariable.payload/client:ID   &lt;= 15</condition>
+      <sequence>
+        <assign name="Assign1">
+          <copy>
+            <from>$inputVariable.payload/client:FIRSTNAME</from>
+            <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_FileWrite_Write_InputVariable.body/client:FIRSTNAME</to>
+          </copy>
+          <copy>
+            <from>$inputVariable.payload/client:LASTNAME</from>
+            <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_FileWrite_Write_InputVariable.body/client:LASTNAME</to>
+          </copy>
+          <copy>
+            <from>$inputVariable.payload/client:ID</from>
+            <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_FileWrite_Write_InputVariable.body/client:ID</to>
+          </copy>
+          <copy>
+            <from>$inputVariable.payload/client:BATCHNO</from>
+            <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_FileWrite_Write_InputVariable.body/client:BATCHNO</to>
+          </copy>
+        </assign>
+        <invoke name="Invoke_FileWrite" partnerLink="File_Write" portType="ns1:Write_ptt" operation="Write"
+                inputVariable="Invoke_FileWrite_Write_InputVariable" bpelx:invokeAsDetail="no"/>
+      </sequence>
+      <else>
+        <sequence name="Sequence2">
+          <assign name="Assign7">
+            <copy>
+              <from>$inputVariable.payload/client:FIRSTNAME</from>
+              <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_DB_Insert_insert_InputVariable.FirstnameCollection/ns3:Firstname/ns3:firstname</to>
+            </copy>
+            <copy>
+              <from>$inputVariable.payload/client:LASTNAME</from>
+              <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_DB_Insert_insert_InputVariable.FirstnameCollection/ns3:Firstname/ns3:lastname</to>
+            </copy>
+            <copy>
+              <from>$inputVariable.payload/client:ID</from>
+              <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_DB_Insert_insert_InputVariable.FirstnameCollection/ns3:Firstname/ns3:id</to>
+            </copy>
+            <copy>
+              <from>$inputVariable.payload/client:BATCHNO</from>
+              <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_DB_Insert_insert_InputVariable.FirstnameCollection/ns3:Firstname/ns3:batchno</to>
+            </copy>
+          </assign>
+          <invoke name="Invoke_DB_Insert" partnerLink="DB_Insert"
+                  portType="ns2:DB_Insert_ptt" operation="insert"
+                  inputVariable="Invoke_DB_Insert_insert_InputVariable" bpelx:invokeAsDetail="no"/>
+        </sequence>
+      </else>
+    </if>
+    <assign name="Assign3">
+      <copy>
+        <from>$inputVariable.payload/client:FIRSTNAME</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_JMSProd_Produce_Message_InputVariable.body/client:FIRSTNAME</to>
+      </copy>
+      <copy>
+        <from>$inputVariable.payload/client:LASTNAME</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_JMSProd_Produce_Message_InputVariable.body/client:LASTNAME</to>
+      </copy>
+      <copy>
+        <from>$inputVariable.payload/client:ID</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_JMSProd_Produce_Message_InputVariable.body/client:ID</to>
+      </copy>
+      <copy>
+        <from>$inputVariable.payload/client:BATCHNO</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_JMSProd_Produce_Message_InputVariable.body/client:BATCHNO</to>
+      </copy>
+    </assign>
+    <invoke name="Invoke_JMSProd" partnerLink="JMS_Prod" portType="ns4:Produce_Message_ptt"
+            operation="Produce_Message" inputVariable="Invoke_JMSProd_Produce_Message_InputVariable"
+            bpelx:invokeAsDetail="no"/>
+    <assign name="Assign4">
+      <copy>
+        <from>$inputVariable.payload/client:BATCHNO</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_SoapCallHello_process_InputVariable.payload/ns5:input</to>
+      </copy>
+    </assign>
+    <invoke name="Invoke_SoapCallHello" partnerLink="Soap_CallHello"
+            portType="ns5:BPELProcess" operation="process" inputVariable="Invoke_SoapCallHello_process_InputVariable"
+            outputVariable="Invoke_SoapCallHello_process_OutputVariable" bpelx:invokeAsDetail="no"/>
+    <assign name="Assign5">
+      <copy>
+        <from>$inputVariable.payload/client:FIRSTNAME</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_Rest_Post_POST_InputVariable.request/ns10:FIRSTNAME</to>
+      </copy>
+      <copy>
+        <from>$inputVariable.payload/client:LASTNAME</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_Rest_Post_POST_InputVariable.request/ns10:LASTNAME</to>
+      </copy>
+      <copy>
+        <from>$inputVariable.payload/client:ID</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_Rest_Post_POST_InputVariable.request/ns10:ID</to>
+      </copy>
+      <copy>
+        <from>$inputVariable.payload/client:BATCHNO</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$Invoke_Rest_Post_POST_InputVariable.request/ns10:BATCHNO</to>
+      </copy>
+    </assign>
+    <invoke name="Invoke_Rest_Post" partnerLink="Rest_Post" portType="ns9:Rest_Post_ptt"
+            operation="POST" inputVariable="Invoke_Rest_Post_POST_InputVariable"
+            outputVariable="Invoke_Rest_Post_POST_OutputVariable" bpelx:invokeAsDetail="no"/>
+    <assign name="Assign8">
+      <copy>
+        <from>$Invoke_Rest_Post_POST_OutputVariable.reply/ns10:Result</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0">$outputVariable.payload/client:result</to>
+      </copy>
+    </assign>
+    <!-- Generate reply to synchronous request -->
+    <reply name="replyOutput" partnerLink="bpelprocess1_client" portType="client:BPELProcess1" operation="process" variable="outputVariable"/>
+  </sequence>
+</process>
